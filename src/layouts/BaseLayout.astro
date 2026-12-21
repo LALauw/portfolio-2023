@@ -51,6 +51,15 @@ const socialImage = new URL("/og.png", Astro.site);
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={socialImage} />
     <title>{title}</title>
+    <script is:inline>
+      // Hide the hero until GSAP sets its start state, so it does not flash in.
+      // Skipped for reduced motion; the timeout shows it anyway if the script fails.
+      if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+        const root = document.documentElement;
+        root.classList.add("intro-pending");
+        setTimeout(() => root.classList.remove("intro-pending"), 2500);
+      }
+    </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -59,6 +68,9 @@ const socialImage = new URL("/og.png", Astro.site);
     <SiteFooter />
 
     <script>
+      import { initMotion } from "../scripts/motion";
+      initMotion();
+
       // Local time in the Netherlands, in the top bar.
       const clock = document.querySelector<HTMLElement>("[data-clock]");
       if (clock) {

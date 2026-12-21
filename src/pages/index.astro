@@ -23,18 +23,18 @@ const shortDate = (date: string) => formatDate(date.slice(0, 7));
 
 <BaseLayout>
   <section class="hero wrap" id="top">
-    <h1 class="hero__title" set:html={emphasis(site.headline)} />
+    <h1 class="hero__title" data-intro set:html={emphasis(site.headline)} />
 
     <div class="hero__grid">
       <div>
-        <p class="lede" set:html={emphasis(site.intro, '<span class="mark">', "</span>")} />
-        <div class="actions">
+        <p class="lede" data-intro set:html={emphasis(site.intro, '<span class="mark">', "</span>")} />
+        <div class="actions" data-intro>
           <a class="btn btn--solid" href="/cv/">Read my CV</a>
           <a class="btn" href={`mailto:${site.email}`}>Get in touch</a>
         </div>
       </div>
 
-      <dl class="spec" aria-label="At a glance">
+      <dl class="spec" aria-label="At a glance" data-intro>
         {site.facts.map((fact) => (
           <div>
             <dt>{fact.label}</dt>
@@ -54,7 +54,7 @@ const shortDate = (date: string) => formatDate(date.slice(0, 7));
 
     <div class="sec__body">
       {site.focus.items.map((item) => (
-        <article class="area">
+        <article class="area" data-reveal>
           <div class="area__text">
             <h3>{item.title}</h3>
             <p>{item.text}</p>
@@ -131,12 +131,12 @@ const shortDate = (date: string) => formatDate(date.slice(0, 7));
     <div class="sec__body">
       <ul class="index">
         {articles.map((article) => (
-          <li>
-            <a href={`/work/${article.id}/`}>
+          <li data-reveal>
+            <a href={`/work/${article.id}/`} data-nudge>
               <span class="mono when">{shortDate(article.data.date)}</span>
               <span class="index__title">{article.data.title}</span>
               <span class="index__ctx">{article.data.context}</span>
-              <span class="arrow" aria-hidden="true">→</span>
+              <span class="arrow nudge" aria-hidden="true">→</span>
             </a>
           </li>
         ))}
@@ -152,7 +152,7 @@ const shortDate = (date: string) => formatDate(date.slice(0, 7));
 
     <div class="sec__body tools">
       {skills.map((group) => (
-        <div>
+        <div data-reveal>
           <h3 class="mono">{group.title}</h3>
           <ul>{group.items.map((item) => <li>{item}</li>)}</ul>
         </div>
