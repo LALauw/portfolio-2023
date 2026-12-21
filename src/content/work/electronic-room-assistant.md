@@ -5,8 +5,6 @@ date: "2022-10-12"
 context: "Internship, Methylium"
 role: "Software Engineering Intern"
 stack: ["C#", ".NET", "Angular", "SQL Server"]
-color: "peach"
-icon: "tablet"
 order: 3
 ---
 

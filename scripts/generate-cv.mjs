@@ -16,17 +16,17 @@ const allExperience = readJson("experience.json");
 const jobs = cv.experienceSlugs.flatMap((slug) => allExperience.filter((job) => job.slug === slug));
 const output = path.join(root, "public", cv.filename);
 
-// Same fonts as the website, straight from the @fontsource packages.
+// Same fonts as the website (static cuts), straight from the @fontsource packages.
 const font = (pkg, file) => path.join(path.dirname(require.resolve(`${pkg}/package.json`)), "files", file);
 const fonts = {
-  serif: font("@fontsource/newsreader", "newsreader-latin-400-normal.woff"),
-  serifMedium: font("@fontsource/newsreader", "newsreader-latin-500-normal.woff"),
-  sans: font("@fontsource/dm-sans", "dm-sans-latin-400-normal.woff"),
-  sansMedium: font("@fontsource/dm-sans", "dm-sans-latin-500-normal.woff"),
-  sansBold: font("@fontsource/dm-sans", "dm-sans-latin-600-normal.woff"),
+  serif: font("@fontsource/archivo", "archivo-latin-700-normal.woff"),
+  serifMedium: font("@fontsource/archivo", "archivo-latin-600-normal.woff"),
+  sans: font("@fontsource/archivo", "archivo-latin-400-normal.woff"),
+  sansMedium: font("@fontsource/archivo", "archivo-latin-500-normal.woff"),
+  sansBold: font("@fontsource/archivo", "archivo-latin-600-normal.woff"),
 };
 
-const color = { ink: "#1f1e1d", text: "#2a2926", muted: "#46443f", faint: "#8a877f", ochre: "#8f6200", sun: "#f6c744", line: "#d9dde3" };
+const color = { ink: "#141414", text: "#232220", muted: "#46443f", faint: "#7a7772", red: "#C62A1F", line: "#D6D4CF" };
 const page = { width: 595.28, height: 841.89 };
 const left = 54;
 const right = page.width - 54;
@@ -47,14 +47,14 @@ doc.pipe(fs.createWriteStream(output));
 function header() {
   const top = 50;
   doc.font("serif").fontSize(30).fillColor(color.ink).text(site.fullName, left, top, { lineBreak: false });
-  doc.font("sansMedium").fontSize(9.5).fillColor(color.ochre).text(`${cv.title} — ${cv.specialism}`, left, top + 40);
+  doc.font("sansMedium").fontSize(9.5).fillColor(color.red).text(`${cv.title} — ${cv.specialism}`, left, top + 40);
 
   const contact = [site.location, `${site.phone}  ·  ${site.email}`, site.socials.map((social) => shortUrl(social.url)).join("  ·  ")];
   doc.font("sans").fontSize(8).fillColor("#6b6964").text(contact.join("\n"), right - 260, top + 6, { width: 260, align: "right", lineGap: 2.5 });
 
   const y = top + 66;
   doc.moveTo(left, y).lineTo(right, y).lineWidth(1).strokeColor(color.ink).stroke();
-  doc.rect(left, y - 1.5, 46, 3).fill(color.sun);
+  doc.rect(left, y - 1.5, 46, 3).fill(color.red);
   doc.y = y + 16;
 }
 

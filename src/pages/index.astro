@@ -1,126 +1,178 @@
 ---
 import { getCollection } from "astro:content";
+import { Code } from "astro:components";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import Illustration from "../components/Illustration.astro";
 import site from "../data/site.json";
+import cv from "../data/cv.json";
 import experience from "../data/experience.json";
 import skills from "../data/skills.json";
-import { city, emphasis, formatPeriod, formatYears, groupBySlug } from "../lib/format.mjs";
+import codeTheme from "../lib/code-theme.mjs";
+import { city, emphasis, formatDate, formatPeriod, formatYears, groupBySlug } from "../lib/format.mjs";
 
 const articles = (await getCollection("work")).sort((a, b) => a.data.order - b.data.order);
-const companies = groupBySlug(experience);
-const current = companies.filter((company) => !company.earlier);
-const earlier = companies.filter((company) => company.earlier);
-const articleDate = (date: string) => new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric" }).format(new Date(date));
+
+// Experience is drawn as a small git graph: "software" is the main line,
+// roles with track "platform" run on a branch that forks off it.
+const roles = experience.filter((role) => !role.earlier);
+const onPlatform = (index: number) => (roles[index] as { track?: string }).track === "platform";
+const earlier = groupBySlug(experience).filter((company) => company.earlier);
+const root = cv.education[0];
+
+const shortDate = (date: string) => formatDate(date.slice(0, 7));
 ---
 
 <BaseLayout>
-  <section class="wrap hero">
-    <h1 set:html={emphasis(site.headline)} />
-    <p class="lede" set:html={emphasis(site.intro, '<span class="underline">', "</span>")} />
-    <div class="actions">
-      <a class="btn btn-dark" href="/cv/">Read my CV <span aria-hidden="true">→</span></a>
-      <a class="btn btn-line" href={`mailto:${site.email}`}>Get in touch</a>
+  <section class="hero wrap" id="top">
+    <h1 class="hero__title" set:html={emphasis(site.headline)} />
+
+    <div class="hero__grid">
+      <div>
+        <p class="lede" set:html={emphasis(site.intro, '<span class="mark">', "</span>")} />
+        <div class="actions">
+          <a class="btn btn--solid" href="/cv/">Read my CV</a>
+          <a class="btn" href={`mailto:${site.email}`}>Get in touch</a>
+        </div>
+      </div>
+
+      <dl class="spec" aria-label="At a glance">
+        {site.facts.map((fact) => (
+          <div>
+            <dt>{fact.label}</dt>
+            <dd>{fact.signal && <span class="sq" aria-hidden="true" />}{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
     </div>
   </section>
 
-  <section class="block" id="work">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>{site.focus.title}</h2>
-        <p>{site.focus.intro}</p>
-      </div>
-      <div class="cards">
-        {site.focus.items.map((item) => (
-          <article class={`card bg-${item.color}`}>
-            <Illustration name={item.icon as "iac" | "kubernetes" | "gitops"} />
+  <section class="sec wrap" id="work" aria-labelledby="work-h">
+    <div class="sec__label">
+      <span class="mono idx">01</span>
+      <h2 id="work-h">{site.focus.title}</h2>
+      <p class="sec__note">{site.focus.intro}</p>
+    </div>
+
+    <div class="sec__body">
+      {site.focus.items.map((item) => (
+        <article class="area">
+          <div class="area__text">
             <h3>{item.title}</h3>
             <p>{item.text}</p>
-          </article>
-        ))}
-      </div>
+          </div>
+          <figure class="snip">
+            <figcaption class="mono"><span>{item.file}</span><span>{item.label}</span></figcaption>
+            <Code code={item.code} lang={item.lang as "hcl" | "bash" | "yaml"} theme={codeTheme} />
+          </figure>
+        </article>
+      ))}
     </div>
   </section>
 
-  <section class="block" id="experience">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>Experience</h2>
-        <p>{site.experienceIntro}</p>
-      </div>
-      <ol class="experience">
-        {current.map((company) => (
-          <li>
-            <div class="experience-when">{formatYears(company.roles)}</div>
-            <div>
-              <h3><a href={company.link} target="_blank" rel="noreferrer">{company.company}</a></h3>
-              {company.roles.length === 1 ? (
-                <>
-                  <p class="experience-role">{company.roles[0].title} · {city(company.location)}</p>
-                  <p class="experience-summary">{company.roles[0].summary}</p>
-                </>
-              ) : (
-                <>
-                  <ul class="roles">
-                    {company.roles.map((role) => (
-                      <li><strong>{role.title}</strong><span>{formatPeriod(role.start, role.end)}</span></li>
-                    ))}
-                  </ul>
-                  <details>
-                    <summary>What I do there</summary>
-                    {company.roles.map((role) => (
-                      <div class="details-role">
-                        <h4>{role.title}</h4>
-                        <ul>{role.highlights.map((highlight) => <li>{highlight}</li>)}</ul>
-                      </div>
-                    ))}
-                  </details>
-                </>
+  <section class="sec wrap" id="log" aria-labelledby="log-h">
+    <div class="sec__label">
+      <span class="mono idx">02</span>
+      <h2 id="log-h">Experience</h2>
+      <p class="sec__note">{site.experienceIntro}</p>
+      <p class="legend mono" aria-hidden="true">
+        <span><i class="lg lg--a"></i>software</span>
+        <span><i class="lg lg--b"></i>platform</span>
+      </p>
+    </div>
+
+    <div class="sec__body">
+      <ol class="log">
+        {roles.map((role, index) => (
+          <li
+            class:list={[
+              "commit",
+              onPlatform(index) && "commit--b",
+              onPlatform(index) && !onPlatform(index + 1) && "commit--fork",
+            ]}
+          >
+            <div class="lanes" aria-hidden="true">
+              {onPlatform(index) && !onPlatform(index + 1) && (
+                <svg class="fork" viewBox="0 0 48 32" width="48" height="32"><path d="M35 0 C35 18, 15 14, 15 32" /></svg>
               )}
+            </div>
+            <p class="when mono">{formatPeriod(role.start, role.end)}</p>
+            <div class="what">
+              <h3>
+                <a href={role.link} target="_blank" rel="noreferrer">{role.company}</a>
+                <span class="role">{role.title} · {city(role.location)}</span>
+              </h3>
+              <ul>{role.highlights.map((highlight) => <li>{highlight}</li>)}</ul>
             </div>
           </li>
         ))}
+        <li class="commit commit--root">
+          <div class="lanes" aria-hidden="true"></div>
+          <p class="when mono">{formatPeriod(root.start, root.end)}</p>
+          <div class="what">
+            <h3>{root.school} <span class="role">{root.degree}</span></h3>
+          </div>
+        </li>
       </ol>
+
       {earlier.map((company) => (
-        <p class="earlier">
+        <p class="aside">
           Earlier: {company.roles[0].title.toLowerCase()} at {company.company} ({formatYears(company.roles)}), {company.roles[0].summary}.
         </p>
       ))}
     </div>
   </section>
 
-  <section class="block" id="writing">
-    <div class="wrap">
-      <div class="section-head">
-        <h2>Writing</h2>
-        <p>{site.writingIntro}</p>
-      </div>
-      <div class="posts">
+  <section class="sec wrap" id="writing" aria-labelledby="writing-h">
+    <div class="sec__label">
+      <span class="mono idx">03</span>
+      <h2 id="writing-h">Writing</h2>
+      <p class="sec__note">{site.writingIntro}</p>
+    </div>
+
+    <div class="sec__body">
+      <ul class="index">
         {articles.map((article) => (
-          <a class="post" href={`/work/${article.id}/`}>
-            <div class={`post-thumb bg-${article.data.color}`}><Illustration name={article.data.icon} /></div>
-            <div class="post-text">
-              <p class="post-meta">{articleDate(article.data.date)} · {article.data.context}</p>
-              <h3>{article.data.title}</h3>
-              <p>{article.data.summary}</p>
-            </div>
-          </a>
+          <li>
+            <a href={`/work/${article.id}/`}>
+              <span class="mono when">{shortDate(article.data.date)}</span>
+              <span class="index__title">{article.data.title}</span>
+              <span class="index__ctx">{article.data.context}</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   </section>
 
-  <section class="block">
-    <div class="wrap">
-      <div class="section-head"><h2>Toolbox</h2></div>
-      <div class="tools">
-        {skills.map((group) => (
-          <div>
-            <h3>{group.title}</h3>
-            <p>{group.items.join(", ")}</p>
-          </div>
-        ))}
-      </div>
+  <section class="sec wrap" id="toolbox" aria-labelledby="toolbox-h">
+    <div class="sec__label">
+      <span class="mono idx">04</span>
+      <h2 id="toolbox-h">Toolbox</h2>
     </div>
+
+    <div class="sec__body tools">
+      {skills.map((group) => (
+        <div>
+          <h3 class="mono">{group.title}</h3>
+          <ul>{group.items.map((item) => <li>{item}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="contact wrap" id="contact" aria-labelledby="contact-h">
+    <p class="mono idx">05 — Contact</p>
+    <h2 id="contact-h" class="contact__title">{site.contactTitle}</h2>
+    <div class="contact__mail">
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+      <button class="copy mono" type="button" data-copy={site.email}>Copy</button>
+    </div>
+    <ul class="contact__links">
+      {site.socials.map((social) => (
+        <li><a href={social.url} target="_blank" rel="noreferrer">{social.label} ↗</a></li>
+      ))}
+      <li><a href="/cv/">CV</a></li>
+      <li><a href={`/${cv.filename}`} download>CV as PDF ↓</a></li>
+    </ul>
   </section>
 </BaseLayout>

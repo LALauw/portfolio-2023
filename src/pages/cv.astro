@@ -7,70 +7,76 @@ import skills from "../data/skills.json";
 import { formatPeriod, shortUrl } from "../lib/format.mjs";
 
 const jobs = cv.experienceSlugs.flatMap((slug) => experience.filter((job) => job.slug === slug));
+const tel = `+${site.phone.replace(/\D/g, "")}`;
 ---
 
-<BaseLayout title={`Curriculum vitae - ${site.name}`} description={`${site.name}'s curriculum vitae`}>
-  <div class="wrap cv-bar">
-    <div>
-      <h1>Curriculum vitae</h1>
+<BaseLayout title={`Curriculum vitae — ${site.name}`} description={`${site.name}'s curriculum vitae`} current="cv">
+  <header class="page-head wrap">
+    <p class="page-head__meta mono">Curriculum vitae</p>
+    <h1 class="page-head__title">{site.fullName}</h1>
+    <div class="page-head__grid">
+      <div>
+        <p class="lede">{cv.title} — {cv.specialism}</p>
+        <div class="cv-contact">
+          <span>{site.location}</span>
+          <span><a href={`tel:${tel}`}>{site.phone}</a> · <a href={`mailto:${site.email}`}>{site.email}</a></span>
+          <span>
+            {site.socials.map((social, index) => (
+              <>{index > 0 && " · "}<a href={social.url}>{shortUrl(social.url)}</a></>
+            ))}
+          </span>
+        </div>
+      </div>
+      <div class="actions no-print">
+        <a class="btn btn--solid" href={`/${cv.filename}`} download>Download PDF ↓</a>
+        <button class="btn" type="button" data-print>Print</button>
+      </div>
     </div>
-    <a class="btn btn-dark" href={`/${cv.filename}`} download>Download PDF <span aria-hidden="true">↓</span></a>
-  </div>
+  </header>
 
-  <div class="wrap">
-    <article class="sheet">
-      <header class="sheet-head">
+  <section class="sec sec--tight wrap" aria-labelledby="cv-profile">
+    <div class="sec__label"><span class="mono idx">01</span><h2 id="cv-profile">Profile</h2></div>
+    <div class="sec__body"><p class="lede">{cv.profile}</p></div>
+  </section>
+
+  <section class="sec sec--tight wrap" aria-labelledby="cv-skills">
+    <div class="sec__label"><span class="mono idx">02</span><h2 id="cv-skills">Skills</h2></div>
+    <dl class="sec__body cv-skills">
+      {skills.map((group) => (
+        <div><dt>{group.title}</dt><dd>{group.items.join(", ")}</dd></div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="sec sec--tight wrap" aria-labelledby="cv-exp">
+    <div class="sec__label"><span class="mono idx">03</span><h2 id="cv-exp">Experience</h2></div>
+    <div class="sec__body">
+      {jobs.map((job) => (
+        <article class="cv-job">
+          <div class="cv-job__head"><h3>{job.company} — {job.title}</h3><span class="mono">{formatPeriod(job.start, job.end)}</span></div>
+          <ul class="dash">{job.highlights.map((highlight) => <li>{highlight}</li>)}</ul>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="sec sec--tight wrap" aria-labelledby="cv-edu">
+    <div class="sec__label"><span class="mono idx">04</span><h2 id="cv-edu">Education</h2></div>
+    <div class="sec__body cv-edu">
+      {cv.education.map((item) => (
         <div>
-          <h2 class="sheet-name">{site.fullName}</h2>
-          <p class="sheet-title">{cv.title} — {cv.specialism}</p>
+          <div class="cv-job__head"><h3>{item.degree}</h3><span class="mono">{formatPeriod(item.start, item.end)}</span></div>
+          <p>{item.school}</p>
         </div>
-        <address>
-          {site.location}<br />
-          {site.phone} · {site.email}<br />
-          {site.socials.map((social) => shortUrl(social.url)).join(" · ")}
-        </address>
-      </header>
+      ))}
+    </div>
+  </section>
 
-      <section class="cv-row"><h3>Profile</h3><p>{cv.profile}</p></section>
-
-      <section class="cv-row">
-        <h3>Skills</h3>
-        <dl class="cv-skills">
-          {skills.map((group) => (
-            <>
-              <dt>{group.title}</dt>
-              <dd>{group.items.join(", ")}</dd>
-            </>
-          ))}
-        </dl>
-      </section>
-
-      <section class="cv-row">
-        <h3>Experience</h3>
-        <div>
-          {jobs.map((job) => (
-            <div class="cv-item">
-              <div class="cv-item-top"><b>{job.company} — {job.title}</b><span>{formatPeriod(job.start, job.end)}</span></div>
-              <ul>{job.highlights.map((highlight) => <li>{highlight}</li>)}</ul>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="cv-row">
-        <h3>Education</h3>
-        <div>
-          {cv.education.map((item) => (
-            <div class="cv-item">
-              <div class="cv-item-top"><b>{item.degree}</b><span>{formatPeriod(item.start, item.end)}</span></div>
-              <p class="cv-muted">{item.school}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section class="cv-row"><h3>Languages</h3><p>{cv.languages.join(", ")}</p></section>
-      <section class="cv-row"><h3>Interests</h3><p>{cv.interests.join(" · ")}</p></section>
-    </article>
-  </div>
+  <section class="sec wrap" aria-labelledby="cv-more">
+    <div class="sec__label"><span class="mono idx">05</span><h2 id="cv-more">Languages &amp; interests</h2></div>
+    <dl class="sec__body cv-skills">
+      <div><dt>Languages</dt><dd>{cv.languages.join(", ")}</dd></div>
+      <div><dt>Interests</dt><dd>{cv.interests.join(" · ")}</dd></div>
+    </dl>
+  </section>
 </BaseLayout>

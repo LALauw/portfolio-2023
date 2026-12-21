@@ -1,7 +1,6 @@
 ---
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import Illustration from "../../components/Illustration.astro";
 import site from "../../data/site.json";
 
 export async function getStaticPaths() {
@@ -22,32 +21,34 @@ const { Content } = await render(article);
 const published = new Intl.DateTimeFormat("en-GB", { dateStyle: "long" }).format(new Date(article.data.date));
 ---
 
-<BaseLayout title={`${article.data.title} - ${site.name}`} description={article.data.summary}>
-  <article class="wrap">
-    <header class="article-head">
-      <a class="back-link" href="/#writing">← All writing</a>
-      <p class="article-meta">{published} · {article.data.context}</p>
-      <h1>{article.data.title}</h1>
-      <p class="article-dek">{article.data.summary}</p>
+<BaseLayout title={`${article.data.title} — ${site.name}`} description={article.data.summary} current="writing">
+  <article>
+    <header class="page-head wrap">
+      <a class="back mono" href="/#writing">← All writing</a>
+      <p class="page-head__meta mono"><time datetime={article.data.date}>{published}</time> · {article.data.context}</p>
+      <h1 class="page-head__title">{article.data.title}</h1>
+      <div class="page-head__grid">
+        <p class="lede">{article.data.summary}</p>
+        <dl class="spec">
+          <div><dt>Role</dt><dd>{article.data.role}</dd></div>
+          <div><dt>Where</dt><dd>{article.data.context}</dd></div>
+          <div><dt>Stack</dt><dd>{article.data.stack.join(", ")}</dd></div>
+        </dl>
+      </div>
     </header>
 
-    <div class={`article-hero bg-${article.data.color}`}><Illustration name={article.data.icon} /></div>
+    <div class="sec wrap">
+      <div class="sec__label"><span class="mono idx">Article</span></div>
+      <div class="sec__body">
+        <div class="prose"><Content /></div>
 
-    <dl class="facts">
-      <div><dt>Role</dt><dd>{article.data.role}</dd></div>
-      <div><dt>Where</dt><dd>{article.data.context}</dd></div>
-      <div><dt>Stack</dt><dd>{article.data.stack.join(", ")}</dd></div>
-    </dl>
-
-    <div class="prose">
-      <Content />
+        {next.id !== article.id && (
+          <a class="next" href={`/work/${next.id}/`}>
+            <span class="mono">Next article</span>
+            <span class="next__title">{next.data.title} →</span>
+          </a>
+        )}
+      </div>
     </div>
-
-    {next.id !== article.id && (
-      <a class="next-article" href={`/work/${next.id}/`}>
-        <span>Next article</span>
-        <strong>{next.data.title} →</strong>
-      </a>
-    )}
   </article>
 </BaseLayout>

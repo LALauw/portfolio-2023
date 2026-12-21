@@ -5,8 +5,6 @@ date: "2023-07-02"
 context: "Lucky Kat Studios"
 role: "Web3 Developer"
 stack: ["Move", "Sui", "TypeScript"]
-color: "sky"
-icon: "drop"
 order: 1
 ---
 Over the past few months, I have had the opportunity to work at Lucky Kat Studios, where my primary responsibility was to facilitate the migration of Solana-based non-fungible tokens (NFTs) to the Sui Blockchain. This undertaking posed a significant challenge as Sui is a recently launched blockchain, making it a novel and uncharted territory. Throughout my tenure, I have gained invaluable experience and knowledge, particularly in acquainting myself with Move, a wholly new programming language that accompanies the Sui Blockchain. In this article I will explain Sui and Move by providing a simple coding example.
