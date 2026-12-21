@@ -14,6 +14,8 @@ The site is light-only: neutral paper, black ink and one cinnabar red (`#C62A1F`
 
 `npm run cv` regenerates `public/Leslie_Lauw_Resume.pdf` from these JSON files. The build fails if the CV no longer fits on one page.
 
+`npm run brand` re-renders the favicon, app icons and the link-preview image `public/og.png` from `scripts/brand/icon.html` and `scripts/brand/og.html`. It needs Google Chrome and ImageMagick, so it is not part of the build; run it after changing those files and commit the output.
+
 ## Development
 
 ```sh

@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "cv": "node scripts/generate-cv.mjs",
+    "brand": "node scripts/brand/render.mjs",
     "build": "npm run cv && astro check && astro build",
     "preview": "astro preview"
   },
