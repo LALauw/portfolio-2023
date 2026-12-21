@@ -21,27 +21,38 @@
       {
         "title": "Infrastructure as code",
         "text": "Our cloud infrastructure lives in Terraform, in Git. Environments can be rebuilt from the repository instead of from memory.",
-        "color": "sky",
-        "icon": "iac"
+        "file": "infra/gke.tf",
+        "lang": "hcl",
+        "label": "HCL",
+        "code": "resource \"google_container_cluster\" \"platform\" {\n  name     = \"prod-euw4\"\n  location = \"europe-west4\"\n\n  release_channel { channel = \"REGULAR\" }\n}"
       },
       {
         "title": "Kubernetes platforms",
         "text": "Cluster setup, the components around it and the Helm charts that install them, including monitoring and logging for clusters and apps.",
-        "color": "sage",
-        "icon": "kubernetes"
+        "file": "bootstrap.sh",
+        "lang": "bash",
+        "label": "Shell",
+        "code": "helm upgrade --install monitoring \\\n  prometheus-community/kube-prometheus-stack \\\n  --namespace monitoring --create-namespace \\\n  -f \"values/monitoring.yaml\""
       },
       {
         "title": "GitOps delivery",
         "text": "Argo CD keeps what runs in the cluster in line with what's in Git, hooked into our CI/CD pipelines so a merge becomes a deploy.",
-        "color": "lilac",
-        "icon": "gitops"
+        "file": "apps/api.yaml",
+        "lang": "yaml",
+        "label": "YAML",
+        "code": "kind: Application\nspec:\n  source:\n    repoURL: https://git.example.com/platform.git\n    path: apps/api\n  syncPolicy:\n    automated: { prune: true, selfHeal: true }"
       }
     ]
   },
+  "facts": [
+    { "label": "Role", "value": "DevOps Engineer" },
+    { "label": "At", "value": "Notive" },
+    { "label": "Based", "value": "The Netherlands" },
+    { "label": "Writing software", "value": "since 2020" },
+    { "label": "Running platforms", "value": "since 2024" },
+    { "label": "Status", "value": "Open for a talk", "signal": true }
+  ],
   "experienceIntro": "Writing software since 2020, running platforms since 2024.",
   "writingIntro": "Longer write-ups of projects I worked on.",
-  "footer": {
-    "title": "Let's build something reliable.",
-    "text": "Always open for a talk."
-  }
+  "contactTitle": "Always open for a talk."
 }

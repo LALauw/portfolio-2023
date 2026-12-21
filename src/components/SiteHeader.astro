@@ -1,15 +1,24 @@
 ---
 import site from "../data/site.json";
+
+interface Props {
+  current?: "writing" | "cv";
+}
+
+const { current } = Astro.props;
 ---
 
-<header class="wrap site-header">
-  <a class="wordmark" href="/" aria-label={`${site.name}, home`}>
-    <span class="monogram" aria-hidden="true">{site.initials}</span>{site.name}
-  </a>
-  <nav class="site-nav" aria-label="Main navigation">
-    <a class="nav-link" href="/#work">Work</a>
-    <a class="nav-link" href="/#writing">Writing</a>
-    <a class="nav-link" href="/cv/">CV</a>
-    <a class="btn btn-dark btn-small" href={`mailto:${site.email}`}>Contact</a>
-  </nav>
+<header class="bar">
+  <div class="wrap bar__inner">
+    <a class="bar__brand" href="/" aria-label={`${site.name}, home`}>
+      <span class="seal" aria-hidden="true">{site.initials}</span>{site.name}
+    </a>
+    <span class="bar__meta mono">{site.role} · NL <span class="bar__clock" data-clock aria-label="Local time in the Netherlands"></span></span>
+    <nav class="bar__nav" aria-label="Main">
+      <a href="/#work" class="hide-sm">Work</a>
+      <a href="/#log">Experience</a>
+      <a href="/#writing" aria-current={current === "writing" ? "page" : undefined}>Writing</a>
+      <a href="/cv/" aria-current={current === "cv" ? "page" : undefined}>CV</a>
+    </nav>
+  </div>
 </header>

@@ -10,8 +10,6 @@ const work = defineCollection({
     context: z.string(),
     role: z.string(),
     stack: z.array(z.string()),
-    color: z.enum(["sky", "sage", "lilac", "peach", "butter"]),
-    icon: z.enum(["drop", "hex", "tablet", "iac", "kubernetes", "gitops"]),
     order: z.number(),
   }),
 });

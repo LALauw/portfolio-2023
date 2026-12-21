@@ -5,8 +5,6 @@ date: "2023-01-01"
 context: "Graduation, KOIOS"
 role: "Software Engineer & Graduate"
 stack: ["Solidity", "TypeScript", "Node.js"]
-color: "butter"
-icon: "hex"
 order: 2
 ---
 The organization where I graduated at was [KOIOS](https://koios.world/). As a developer and web3 enthusiast I was determined to finish my study in software engineering with an assignment that focuses on web3 technology. During this time I developed an application that allows students to create their own dynamic NFT.

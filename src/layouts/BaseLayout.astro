@@ -1,10 +1,7 @@
 ---
-import "@fontsource/newsreader/400.css";
-import "@fontsource/newsreader/400-italic.css";
-import "@fontsource/newsreader/500.css";
-import "@fontsource/dm-sans/400.css";
-import "@fontsource/dm-sans/500.css";
-import "@fontsource/dm-sans/600.css";
+import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
 import "../styles/global.css";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
@@ -13,11 +10,13 @@ import site from "../data/site.json";
 interface Props {
   title?: string;
   description?: string;
+  current?: "writing" | "cv";
 }
 
 const {
-  title = `${site.name} - ${site.role}`,
-  description = site.description
+  title = `${site.name} — ${site.role}`,
+  description = site.description,
+  current
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const socialImage = new URL("/og.png", Astro.site);
@@ -30,9 +29,11 @@ const socialImage = new URL("/og.png", Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f4f7fa" />
+    <meta name="theme-color" content="#F6F6F4" />
+    <meta name="color-scheme" content="light" />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -43,9 +44,40 @@ const socialImage = new URL("/og.png", Astro.site);
     <title>{title}</title>
   </head>
   <body>
-    <a class="skip-link" href="#main-content">Skip to content</a>
-    <SiteHeader />
-    <main id="main-content"><slot /></main>
+    <a class="skip" href="#main">Skip to content</a>
+    <SiteHeader current={current} />
+    <main id="main"><slot /></main>
     <SiteFooter />
+
+    <script>
+      // Local time in the Netherlands, in the top bar.
+      const clock = document.querySelector<HTMLElement>("[data-clock]");
+      if (clock) {
+        const fmt = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Europe/Amsterdam", hour: "2-digit", minute: "2-digit", timeZoneName: "short",
+        });
+        const tick = () => { clock.textContent = fmt.format(new Date()); };
+        tick();
+        setInterval(tick, 30_000);
+      }
+
+      // Copy the e-mail address.
+      document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const value = button.dataset.copy ?? "";
+          try {
+            await navigator.clipboard.writeText(value);
+            button.textContent = "Copied";
+            button.setAttribute("data-done", "");
+            setTimeout(() => { button.textContent = "Copy"; button.removeAttribute("data-done"); }, 1800);
+          } catch {
+            window.location.href = `mailto:${value}`;
+          }
+        });
+      });
+
+      // Print button on the CV page.
+      document.querySelectorAll("[data-print]").forEach((button) => button.addEventListener("click", () => window.print()));
+    </script>
   </body>
 </html>
