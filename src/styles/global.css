@@ -85,8 +85,14 @@ a:hover { text-decoration-color: var(--red); }
 .bar__meta { color: var(--muted); }
 .bar__clock { margin-left: 6px; font-variant-numeric: tabular-nums; }
 .bar__nav { margin-left: auto; display: flex; gap: 22px; font-size: 15px; }
-.bar__nav a { text-decoration: none; padding-block: 4px; border-bottom: 2px solid transparent; }
-.bar__nav a:hover { border-bottom-color: var(--rule); }
+.bar__nav a { position: relative; text-decoration: none; padding-block: 4px; border-bottom: 2px solid transparent; }
+/* Hover underline. motion.ts animates --u; without it (or with reduced motion) :hover sets it at once. */
+.bar__nav a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px;
+  background: var(--rule); transform: scaleX(var(--u, 0)); transform-origin: left;
+}
+.bar__nav a[aria-current="page"]::after { display: none; }
+.bar__nav a:hover { --u: 1; }
 .bar__nav a[aria-current="page"] { border-bottom-color: var(--red); }
 
 /* ---------- Hero ---------- */
@@ -266,8 +272,7 @@ a:hover { text-decoration-color: var(--red); }
 .index__title { font-size: 22px; line-height: 1.25; font-weight: 600; font-variation-settings: "wdth" 90; }
 .index a:hover .index__title { text-decoration: underline; text-decoration-color: var(--red); text-underline-offset: 4px; }
 .index__ctx { color: var(--muted); font-size: 15px; text-align: right; }
-.arrow { color: var(--red); transition: transform .15s; }
-.index a:hover .arrow { transform: translateX(4px); }
+.arrow { color: var(--red); }
 
 /* ---------- Toolbox ---------- */
 .tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
@@ -433,6 +438,7 @@ a:hover { text-decoration-color: var(--red); }
 
 /* ---------- Print (CV) ---------- */
 @media print {
+  [data-reveal], [data-intro] { opacity: 1 !important; transform: none !important; }
   :root {
     --paper: #fff; --paper-2: #fff; --code-bg: #fff; --ink: #000; --muted: #444; --rule: #ccc; --red: #B0241A;
   }
@@ -451,3 +457,9 @@ a:hover { text-decoration-color: var(--red); }
   .what ul, .dash { margin-top: 4pt; gap: 1pt; }
   a { text-decoration: none; }
 }
+
+/* ---------- Motion (src/scripts/motion.ts) ---------- */
+/* Arrows moved by GSAP on hover/focus. */
+.nudge { display: inline-block; }
+/* Set by an inline script in <head> so the hero does not flash before GSAP takes over. */
+.intro-pending [data-intro] { opacity: 0; }

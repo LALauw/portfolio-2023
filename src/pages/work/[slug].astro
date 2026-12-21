@@ -24,7 +24,7 @@ const published = new Intl.DateTimeFormat("en-GB", { dateStyle: "long" }).format
 <BaseLayout title={`${article.data.title} — ${site.name}`} description={article.data.summary} current="writing">
   <article>
     <header class="page-head wrap">
-      <a class="back mono" href="/#writing">← All writing</a>
+      <a class="back mono" href="/#writing" data-nudge="-3"><span class="nudge" aria-hidden="true">←</span> All writing</a>
       <p class="page-head__meta mono"><time datetime={article.data.date}>{published}</time> · {article.data.context}</p>
       <h1 class="page-head__title">{article.data.title}</h1>
       <div class="page-head__grid">
@@ -43,9 +43,9 @@ const published = new Intl.DateTimeFormat("en-GB", { dateStyle: "long" }).format
         <div class="prose"><Content /></div>
 
         {next.id !== article.id && (
-          <a class="next" href={`/work/${next.id}/`}>
+          <a class="next" href={`/work/${next.id}/`} data-nudge>
             <span class="mono">Next article</span>
-            <span class="next__title">{next.data.title} →</span>
+            <span class="next__title">{next.data.title} <span class="nudge" aria-hidden="true">→</span></span>
           </a>
         )}
       </div>
